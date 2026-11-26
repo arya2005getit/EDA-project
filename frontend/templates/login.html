@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — Hospital HMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="login-page">
+    <div class="login-card">
+        <h1>🏥 Hospital Management</h1>
+        <p>Select your role to continue</p>
+
+        <form method="POST">
+            <button type="submit" name="role" value="admin" class="role-btn">
+                Admin Login
+                <span class="sub">Dashboard, analytics, billing & full access</span>
+            </button>
+            <button type="submit" name="role" value="staff" class="role-btn">
+                Staff Login
+                <span class="sub">Patient lookup, admissions & records</span>
+            </button>
+            <button type="submit" name="role" value="patient" class="role-btn">
+                Patient Portal
+                <span class="sub">Appointments, health records & billing · demo data</span>
+            </button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

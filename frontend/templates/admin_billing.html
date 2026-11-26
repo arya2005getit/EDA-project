@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Billing — Admin{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Billing</h1>
+    <p>Payment status and bill details</p>
+</div>
+
+<div class="toolbar">
+    <a href="{{ url_for('admin_billing') }}" class="btn {{ 'btn-primary' if not status_filter else 'btn-outline' }} btn-sm">All</a>
+    <a href="{{ url_for('admin_billing', status='Paid') }}" class="btn {{ 'btn-primary' if status_filter=='Paid' else 'btn-outline' }} btn-sm">✅ Paid</a>
+    <a href="{{ url_for('admin_billing', status='Pending') }}" class="btn {{ 'btn-primary' if status_filter=='Pending' else 'btn-outline' }} btn-sm">⏳ Pending</a>
+</div>
+
+<div class="card">
+    <div class="card-header">{{ bills|length }} record{{ 's' if bills|length != 1 }}</div>
+    <div class="card-body">
+        <table>
+            <thead>
+                <tr>
+                    <th>Patient ID</th>
+                    <th>Name</th>
+                    <th>Disease</th>
+                    <th>Department</th>
+                    <th>Bill Amount</th>
+                    <th>Insurance</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for b in bills %}
+                <tr>
+                    <td><strong>{{ b.patient_id }}</strong></td>
+                    <td>{{ b.patient_name }}</td>
+                    <td>{{ b.disease_name }}</td>
+                    <td>{{ b.department_name }}</td>
+                    <td>₹{{ "{:,.0f}".format(b.bill_amount) }}</td>
+                    <td>
+                        {% if b.insurance_provider == 'Self-Pay' %}
+                        <span class="badge badge-selfpay">Self-Pay</span>
+                        {% else %}
+                        <span class="badge badge-insured">{{ b.insurance_provider }}</span>
+                        {% endif %}
+                    </td>
+                    <td><span class="badge badge-{{ b.payment_status|lower }}">{{ b.payment_status }}</span></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

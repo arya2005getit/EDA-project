@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Dashboard</h1>
+    <p>Hospital performance overview — real-time from PostgreSQL</p>
+</div>
+
+<!-- KPI Cards -->
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-icon" style="background:#e8eefb">👥</div>
+        <div>
+            <div class="label">Total Patients</div>
+            <div class="value">{{ stats.total_patients }}</div>
+        </div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-icon" style="background:#d1fae5">📋</div>
+        <div>
+            <div class="label">Total Admissions</div>
+            <div class="value">{{ stats.total_admissions }}</div>
+        </div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-icon" style="background:#d1fae5">💰</div>
+        <div>
+            <div class="label">Total Revenue</div>
+            <div class="value revenue">₹{{ "{:,.0f}".format(stats.total_revenue) }}</div>
+        </div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-icon" style="background:#e8eefb">📊</div>
+        <div>
+            <div class="label">Avg Bill Amount</div>
+            <div class="value">₹{{ "{:,.0f}".format(stats.avg_bill) }}</div>
+        </div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-icon" style="background:#fef3c7">🏥</div>
+        <div>
+            <div class="label">Avg Stay (days)</div>
+            <div class="value">{{ stats.avg_stay }}</div>
+        </div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-icon" style="background:#fde8e8">⏳</div>
+        <div>
+            <div class="label">Pending Bills</div>
+            <div class="value pending">{{ stats.pending_bills }}</div>
+        </div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-icon" style="background:#d1fae5">🛡️</div>
+        <div>
+            <div class="label">Insured Patients</div>
+            <div class="value">{{ stats.insured }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Row 1: Monthly Revenue Chart + Department Bar Chart -->
+<div class="grid-2" style="margin-bottom:24px">
+    <div class="card">
+        <div class="card-header">Monthly Revenue Trend</div>
+        <div class="card-body padded">
+            <canvas id="monthlyChart" height="220"></canvas>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">Revenue by Department</div>
+        <div class="card-body padded">
+            <canvas id="deptChart" height="220"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Row 2: Payment Donut + Gender Donut + Disease Bar -->
+<div class="grid-3" style="margin-bottom:24px">
+    <div class="card">
+        <div class="card-header">Payment Status</div>
+        <div class="card-body padded" style="display:flex;justify-content:center">
+            <canvas id="paymentChart" width="180" height="180"></canvas>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">Gender Split</div>
+        <div class="card-body padded" style="display:flex;justify-content:center">
+            <canvas id="genderChart" width="180" height="180"></canvas>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">City Revenue</div>
+        <div class="card-body padded">
+            <canvas id="cityChart" height="180"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Row 3: Department Table + Top Diseases -->
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header">Department Performance</div>
+        <div class="card-body">
+            <table>
+                <thead>
+                    <tr><th>Department</th><th>Admissions</th><th>Revenue</th><th>Avg Bill</th><th>Avg Stay</th></tr>
+                </thead>
+                <tbody>
+                {% for d in dept_summary %}
+                    <tr>
+                        <td><strong>{{ d.department_name }}</strong></td>
+                        <td>{{ d.total_admissions }}</td>
+                        <td>₹{{ "{:,.0f}".format(d.total_revenue) }}</td>
+                        <td>₹{{ "{:,.0f}".format(d.avg_bill) }}</td>
+                        <td>{{ d.avg_stay_days }}d</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">Top 5 Diseases</div>
+        <div class="card-body padded">
+            <canvas id="diseaseChart" height="220"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const BLUE   = '#1a56db';
+const GREEN  = '#0e9f6e';
+const ORANGE = '#f59e0b';
+const RED    = '#e02424';
+const PURPLE = '#7c3aed';
+const TEAL   = '#06b6d4';
+const PINK   = '#ec4899';
+
+// 1. Monthly Revenue Trend (line)
+const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+new Chart(monthlyCtx, {
+    type: 'bar',
+    data: {
+        labels: {{ monthly | map(attribute='month') | list | tojson }},
+        datasets: [{
+            label: 'Revenue (₹)',
+            data:  {{ monthly | map(attribute='revenue') | list | tojson }},
+            backgroundColor: BLUE + '99',
+            borderColor: BLUE,
+            borderWidth: 1,
+            borderRadius: 4,
+            yAxisID: 'y'
+        },{
+            label: 'Admissions',
+            data:  {{ monthly | map(attribute='admissions') | list | tojson }},
+            type: 'line',
+            borderColor: ORANGE,
+            backgroundColor: ORANGE + '33',
+            tension: 0.3,
+            fill: true,
+            yAxisID: 'y1',
+            pointRadius: 4
+        }]
+    },
+    options: { responsive:true, plugins:{legend:{position:'bottom'}},
+        scales:{
+            y:  {position:'left',  ticks:{callback:v=>'₹'+Number(v).toLocaleString('en-IN')}},
+            y1: {position:'right', grid:{drawOnChartArea:false}}
+        }
+    }
+});
+
+// 2. Department Revenue (horizontal bar)
+const deptCtx = document.getElementById('deptChart').getContext('2d');
+new Chart(deptCtx, {
+    type: 'bar',
+    data: {
+        labels: {{ dept_summary | map(attribute='department_name') | list | tojson }},
+        datasets:[{ label:'Revenue', data: {{ dept_summary | map(attribute='total_revenue') | list | tojson }},
+            backgroundColor:[BLUE,GREEN,ORANGE,RED,PURPLE,TEAL,PINK,'#64748b'],
+            borderRadius: 4 }]
+    },
+    options: { indexAxis:'y', responsive:true, plugins:{legend:{display:false}},
+        scales:{x:{ticks:{callback:v=>'₹'+Number(v).toLocaleString('en-IN')}}} }
+});
+
+// 3. Payment Donut
+const payCtx = document.getElementById('paymentChart').getContext('2d');
+new Chart(payCtx, {
+    type: 'doughnut',
+    data: {
+        labels: {{ payment_split | map(attribute='payment_status') | list | tojson }},
+        datasets:[{ data: {{ payment_split | map(attribute='cnt') | list | tojson }},
+            backgroundColor:[GREEN, ORANGE], borderWidth:2 }]
+    },
+    options: { responsive:false, plugins:{legend:{position:'bottom'}} }
+});
+
+// 4. Gender Donut
+const genCtx = document.getElementById('genderChart').getContext('2d');
+new Chart(genCtx, {
+    type: 'doughnut',
+    data: {
+        labels: {{ gender_split | map(attribute='gender') | list | tojson }},
+        datasets:[{ data: {{ gender_split | map(attribute='cnt') | list | tojson }},
+            backgroundColor:[BLUE, PINK], borderWidth:2 }]
+    },
+    options: { responsive:false, plugins:{legend:{position:'bottom'}} }
+});
+
+// 5. City Revenue (bar)
+const cityCtx = document.getElementById('cityChart').getContext('2d');
+new Chart(cityCtx, {
+    type: 'bar',
+    data: {
+        labels: {{ city_revenue | map(attribute='city_name') | list | tojson }},
+        datasets:[{ label:'Revenue', data: {{ city_revenue | map(attribute='revenue') | list | tojson }},
+            backgroundColor:[BLUE,GREEN,ORANGE,RED,PURPLE], borderRadius:4 }]
+    },
+    options: { responsive:true, plugins:{legend:{display:false}},
+        scales:{y:{ticks:{callback:v=>'₹'+Number(v).toLocaleString('en-IN')}}} }
+});
+
+// 6. Top diseases (horizontal bar)
+const disCtx = document.getElementById('diseaseChart').getContext('2d');
+new Chart(disCtx, {
+    type: 'bar',
+    data: {
+        labels: {{ top_diseases | map(attribute='disease_name') | list | tojson }},
+        datasets:[{ label:'Admissions', data: {{ top_diseases | map(attribute='cnt') | list | tojson }},
+            backgroundColor:[TEAL,BLUE,GREEN,ORANGE,PURPLE], borderRadius:4 }]
+    },
+    options: { indexAxis:'y', responsive:true, plugins:{legend:{display:false}} }
+});
+</script>
+{% endblock %}

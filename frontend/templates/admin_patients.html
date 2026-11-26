@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Patients — Admin{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Patients</h1>
+    <p>All registered patients with advanced filters</p>
+</div>
+
+<!-- Filter Form -->
+<div class="card" style="margin-bottom:20px">
+    <div class="card-body padded">
+        <form method="GET" class="filter-form">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label>Search</label>
+                    <input type="text" name="q" placeholder="Name or Patient ID..." value="{{ search }}">
+                </div>
+                <div class="filter-group">
+                    <label>Gender</label>
+                    <select name="gender">
+                        <option value="">All</option>
+                        <option value="Male"   {{ 'selected' if gender_f=='Male' }}>Male</option>
+                        <option value="Female" {{ 'selected' if gender_f=='Female' }}>Female</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>City</label>
+                    <select name="city">
+                        <option value="">All Cities</option>
+                        {% for c in cities %}
+                        <option value="{{ c.city_name }}" {{ 'selected' if city_f==c.city_name }}>{{ c.city_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-group filter-group-sm">
+                    <label>Age Min</label>
+                    <input type="number" name="age_min" placeholder="18" value="{{ age_min }}" min="0" max="120">
+                </div>
+                <div class="filter-group filter-group-sm">
+                    <label>Age Max</label>
+                    <input type="number" name="age_max" placeholder="80" value="{{ age_max }}" min="0" max="120">
+                </div>
+                <div class="filter-group filter-group-btn">
+                    <label>&nbsp;</label>
+                    <div style="display:flex;gap:8px">
+                        <button type="submit" class="btn btn-primary">Filter</button>
+                        <a href="{{ url_for('admin_patients') }}" class="btn btn-outline">Reset</a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">{{ patients|length }} patient{{ 's' if patients|length != 1 }}</div>
+    <div class="card-body">
+        <table>
+            <thead>
+                <tr><th>Patient ID</th><th>Name</th><th>Age</th><th>Gender</th><th>City</th></tr>
+            </thead>
+            <tbody>
+            {% for p in patients %}
+                <tr>
+                    <td><strong>{{ p.patient_id }}</strong></td>
+                    <td>{{ p.patient_name }}</td>
+                    <td>{{ p.age }}</td>
+                    <td><span class="badge badge-{{ p.gender|lower }}">{{ p.gender }}</span></td>
+                    <td>{{ p.city_name }}</td>
+                </tr>
+            {% endfor %}
+            {% if not patients %}
+                <tr><td colspan="5" class="empty-state">No patients match the filters.</td></tr>
+            {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+Multiple Linear Regression Report
+==========================================
+
+Target: bill_amount
+Features: age, stay_days, gender, insurance, department
+  (11 features after one-hot encoding)
+
+Train/Test split: 80/20 (random_state=42)
+Training size: 240
+Test size    : 60
+
+R²          = -0.0654
+Adjusted R² = -0.3095
+RMSE        = 69953.61
+MAE         = 59344.02
+
+Coefficients:
+                    Feature  Coefficient
+   department_Endocrinology 53526.799327
+     department_Pulmonology 30358.974369
+department_General Medicine 24865.150865
+       department_Neurology 22079.683363
+         department_Urology 15983.231354
+ department_General Surgery 13544.357334
+     department_Orthopedics 13330.676289
+                gender_Male -6043.302762
+              insurance_Yes -5153.337789
+                  stay_days  -415.229440
+                        age  -346.871550
+
+Intercept = 132829.73

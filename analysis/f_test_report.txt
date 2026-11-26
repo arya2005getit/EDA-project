@@ -1,0 +1,21 @@
+F-Test (One-Way ANOVA) Report
+========================================
+
+H₀ : μ₁ = μ₂ = ... = μₖ  (all department means are equal)
+H₁ : At least one μ differs
+
+  Cardiology                 n=36  mean=₹111729.67  std=₹66581.11
+  Endocrinology              n=29  mean=₹149233.24  std=₹65609.01
+  General Medicine           n=68  mean=₹131977.12  std=₹68772.91
+  General Surgery            n=29  mean=₹122730.90  std=₹67023.38
+  Neurology                  n=28  mean=₹135066.14  std=₹69069.77
+  Orthopedics                n=28  mean=₹129879.46  std=₹69803.51
+  Pulmonology                n=52  mean=₹141348.56  std=₹61016.07
+  Urology                    n=30  mean=₹116596.50  std=₹74509.63
+
+F = 1.1694
+p = 0.320240
+α = 0.05
+df_between = 7,  df_within = 292
+
+Decision: FAIL TO REJECT H₀ — no significant difference in bills across departments.

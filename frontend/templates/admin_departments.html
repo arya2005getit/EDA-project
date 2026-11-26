@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Departments — Admin{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Departments</h1>
+    <p>Performance summary by department</p>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <table>
+            <thead>
+                <tr>
+                    <th>Department</th>
+                    <th>Total Admissions</th>
+                    <th>Total Revenue</th>
+                    <th>Avg Bill</th>
+                    <th>Avg Stay (days)</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for d in departments %}
+                <tr>
+                    <td><strong>{{ d.department_name }}</strong></td>
+                    <td>{{ d.total_admissions }}</td>
+                    <td>₹{{ "{:,.0f}".format(d.total_revenue) }}</td>
+                    <td>₹{{ "{:,.0f}".format(d.avg_bill) }}</td>
+                    <td>{{ d.avg_stay_days }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

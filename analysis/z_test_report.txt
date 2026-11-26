@@ -1,0 +1,14 @@
+Z-Test Report
+=============
+
+Null Hypothesis H₀ : Mean bill amount = ₹100,000
+Alt  Hypothesis H₁ : Mean bill amount ≠ ₹100,000
+
+n       = 300
+x̄       = 130500.56
+σ       = 67612.48
+Z       = 7.8134
+p-value = 0.000000
+α       = 0.05
+
+Decision: REJECT H₀ — the mean bill amount is significantly different from ₹1,00,000.

@@ -1,0 +1,26 @@
+T-Test Report  (Independent Two-Sample, Welch's)
+==================================================
+
+H₀ : Mean bill (Male) = Mean bill (Female)
+H₁ : Mean bill (Male) ≠ Mean bill (Female)
+
+Male   — n=151, mean=₹129132.38, std=₹66507.32
+Female — n=149, mean=₹131887.11, std=₹68910.94
+
+t = -0.3522
+p = 0.724911
+α = 0.05
+
+Decision: FAIL TO REJECT H₀ — no significant difference between Male and Female bills.
+
+--- Dept-wise breakdown ---
+gender                   Female           Male
+department                                    
+Cardiology        102608.454545  126063.000000
+Endocrinology     145201.545455  151697.055556
+General Medicine  129437.166667  133982.342105
+General Surgery   126306.200000  114785.777778
+Neurology         147822.428571  122309.857143
+Orthopedics       144754.714286  115004.214286
+Pulmonology       144046.869565  139208.517241
+Urology           131878.666667  101314.333333

@@ -1,0 +1,13 @@
+Simple Linear Regression Report
+========================================
+
+Model: Bill_Amount = β₀ + β₁ × Stay_Days
+
+β₀ (intercept) = 127857.34
+β₁ (slope)     = 488.28
+R²             = 0.0004
+RMSE           = 67485.11
+MAE            = 57938.81
+
+Interpretation: weak linear fit.
+Each additional day adds roughly ₹488 to the bill.

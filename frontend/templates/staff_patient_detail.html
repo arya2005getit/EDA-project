@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ patient.patient_name }} — Patient{% endblock %}
+{% block content %}
+<div class="page-header">
+    <a href="{{ url_for('staff_patients') }}" class="btn btn-outline btn-sm" style="margin-bottom:12px">← Back to Patients</a>
+</div>
+
+<!-- Patient Info -->
+<div class="detail-header">
+    <div class="detail-avatar">{{ patient.patient_name[0] }}</div>
+    <div class="detail-info">
+        <h2>{{ patient.patient_name }}</h2>
+        <p>{{ patient.patient_id }}</p>
+    </div>
+</div>
+
+<div class="detail-grid">
+    <div class="detail-item">
+        <label>Age</label>
+        <div class="val">{{ patient.age }} years</div>
+    </div>
+    <div class="detail-item">
+        <label>Gender</label>
+        <div class="val"><span class="badge badge-{{ patient.gender|lower }}">{{ patient.gender }}</span></div>
+    </div>
+    <div class="detail-item">
+        <label>City</label>
+        <div class="val">{{ patient.city_name }}</div>
+    </div>
+    <div class="detail-item">
+        <label>Total Visits</label>
+        <div class="val">{{ history|length }}</div>
+    </div>
+</div>
+
+<!-- Admission History -->
+<div class="card">
+    <div class="card-header">Admission History</div>
+    <div class="card-body">
+        <table>
+            <thead>
+                <tr>
+                    <th>Disease</th>
+                    <th>Department</th>
+                    <th>Doctor</th>
+                    <th>Admitted</th>
+                    <th>Discharged</th>
+                    <th>Stay</th>
+                    <th>Bill</th>
+                    <th>Insurance</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for h in history %}
+                <tr>
+                    <td><strong>{{ h.disease_name }}</strong></td>
+                    <td>{{ h.department_name }}</td>
+                    <td>{{ h.doctor_name }}</td>
+                    <td>{{ h.admission_date }}</td>
+                    <td>{{ h.discharge_date }}</td>
+                    <td>{{ h.stay_days }}d</td>
+                    <td>₹{{ "{:,.0f}".format(h.bill_amount) }}</td>
+                    <td>
+                        {% if h.insurance_provider == 'Self-Pay' %}
+                        <span class="badge badge-selfpay">Self-Pay</span>
+                        {% else %}
+                        <span class="badge badge-insured">{{ h.insurance_provider }}</span>
+                        {% endif %}
+                    </td>
+                    <td><span class="badge badge-{{ h.payment_status|lower }}">{{ h.payment_status }}</span></td>
+                </tr>
+            {% endfor %}
+            {% if not history %}
+                <tr><td colspan="9" style="text-align:center;padding:32px;color:#9ca3af;">No admissions found.</td></tr>
+            {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

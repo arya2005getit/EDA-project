@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Staff Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Dashboard</h1>
+    <p>Quick overview for staff</p>
+</div>
+
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="label">Total Patients</div>
+        <div class="value">{{ stats.total_patients }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="label">Pending Bills</div>
+        <div class="value pending">{{ stats.pending_bills }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Recent Admissions</div>
+    <div class="card-body">
+        <table>
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Disease</th>
+                    <th>Doctor</th>
+                    <th>Admitted</th>
+                    <th>Stay</th>
+                    <th>Bill</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for a in recent %}
+                <tr>
+                    <td>
+                        <a href="{{ url_for('staff_patient_detail', patient_id=a.patient_id) }}" style="color:var(--primary);text-decoration:none;font-weight:500;">{{ a.patient_name }}</a>
+                        <br><small style="color:#9ca3af">{{ a.patient_id }}</small>
+                    </td>
+                    <td>{{ a.disease_name }}</td>
+                    <td>{{ a.doctor_name }}</td>
+                    <td>{{ a.admission_date }}</td>
+                    <td>{{ a.stay_days }}d</td>
+                    <td>₹{{ "{:,.0f}".format(a.bill_amount) }}</td>
+                    <td><span class="badge badge-{{ a.payment_status|lower }}">{{ a.payment_status }}</span></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

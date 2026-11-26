@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Hospital Management{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% block body %}
+<div class="layout">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2>🏥 Hospital HMS</h2>
+            <span class="role-badge {{ session.role }}">{{ session.role|upper }}</span>
+        </div>
+        <nav class="sidebar-nav">
+            {% if session.role == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}"   class="{{ 'active' if request.endpoint == 'admin_dashboard' }}">📊 Dashboard</a>
+            <a href="{{ url_for('admin_patients') }}"    class="{{ 'active' if request.endpoint == 'admin_patients' }}">👥 Patients</a>
+            <a href="{{ url_for('admin_admissions') }}"  class="{{ 'active' if request.endpoint == 'admin_admissions' }}">📋 Admissions</a>
+            <a href="{{ url_for('admin_billing') }}"     class="{{ 'active' if request.endpoint == 'admin_billing' }}">💰 Billing</a>
+            <a href="{{ url_for('admin_departments') }}" class="{{ 'active' if request.endpoint == 'admin_departments' }}">🏢 Departments</a>
+            <a href="{{ url_for('admin_doctors') }}"     class="{{ 'active' if request.endpoint == 'admin_doctors' }}">🩺 Doctors</a>
+            {% else %}
+            <a href="{{ url_for('staff_dashboard') }}"   class="{{ 'active' if request.endpoint == 'staff_dashboard' }}">📊 Dashboard</a>
+            <a href="{{ url_for('staff_patients') }}"    class="{{ 'active' if request.endpoint in ('staff_patients','staff_patient_detail') }}">👥 Patients</a>
+            <a href="{{ url_for('staff_add_patient') }}" class="{{ 'active' if request.endpoint == 'staff_add_patient' }}">➕ Add Patient</a>
+            <a href="{{ url_for('staff_admissions') }}"  class="{{ 'active' if request.endpoint == 'staff_admissions' }}">📋 Admissions</a>
+            {% endif %}
+        </nav>
+        <div class="sidebar-footer">
+            <a href="{{ url_for('logout') }}">← Sign Out</a>
+        </div>
+    </aside>
+
+    <main class="main">
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for msg in messages %}
+            <div class="flash">{{ msg }}</div>
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+</div>
+{% endblock %}
+</body>
+</html>

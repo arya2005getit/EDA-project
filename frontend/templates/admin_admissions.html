@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Admissions — Admin{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Admissions</h1>
+    <p>All hospital admissions with filters</p>
+</div>
+
+<div class="card" style="margin-bottom:20px">
+    <div class="card-body padded">
+        <form method="GET" class="filter-form">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label>Department</label>
+                    <select name="dept">
+                        <option value="">All Departments</option>
+                        {% for d in departments %}
+                        <option value="{{ d.department_name }}" {{ 'selected' if dept_filter==d.department_name }}>{{ d.department_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Doctor</label>
+                    <select name="doctor">
+                        <option value="">All Doctors</option>
+                        {% for d in doctors %}
+                        <option value="{{ d.doctor_name }}" {{ 'selected' if doctor_filter==d.doctor_name }}>{{ d.doctor_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Payment Status</label>
+                    <select name="status">
+                        <option value="">All</option>
+                        <option value="Paid"    {{ 'selected' if status_filter=='Paid' }}>Paid</option>
+                        <option value="Pending" {{ 'selected' if status_filter=='Pending' }}>Pending</option>
+                    </select>
+                </div>
+                <div class="filter-group filter-group-btn">
+                    <label>&nbsp;</label>
+                    <div style="display:flex;gap:8px">
+                        <button type="submit" class="btn btn-primary">Filter</button>
+                        <a href="{{ url_for('admin_admissions') }}" class="btn btn-outline">Reset</a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">{{ admissions|length }} admission{{ 's' if admissions|length != 1 }}</div>
+    <div class="card-body">
+        <table>
+            <thead>
+                <tr>
+                    <th>Patient</th><th>Disease</th><th>Department</th><th>Doctor</th>
+                    <th>Admitted</th><th>Discharged</th><th>Stay</th><th>Bill</th><th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for a in admissions %}
+                <tr>
+                    <td><strong>{{ a.patient_name }}</strong><br><small style="color:#9ca3af">{{ a.patient_id }}</small></td>
+                    <td>{{ a.disease_name }}</td>
+                    <td>{{ a.department_name }}</td>
+                    <td>{{ a.doctor_name }}</td>
+                    <td>{{ a.admission_date }}</td>
+                    <td>{{ a.discharge_date }}</td>
+                    <td>{{ a.stay_days }}d</td>
+                    <td>₹{{ "{:,.0f}".format(a.bill_amount) }}</td>
+                    <td><span class="badge badge-{{ a.payment_status|lower }}">{{ a.payment_status }}</span></td>
+                </tr>
+            {% endfor %}
+            {% if not admissions %}
+                <tr><td colspan="9" class="empty-state">No admissions match the filters.</td></tr>
+            {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

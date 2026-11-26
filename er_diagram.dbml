@@ -1,0 +1,56 @@
+Project hospital_management {
+  database_type: 'PostgreSQL'
+  Note: 'A normalized schema for patients, admissions, and billing.'
+}
+
+Table cities {
+  city_id bigint [pk, increment]
+  city_name varchar(100) [not null, unique]
+}
+
+Table departments {
+  department_id bigint [pk, increment]
+  department_name varchar(100) [not null, unique]
+}
+
+Table diseases {
+  disease_id bigint [pk, increment]
+  disease_name varchar(120) [not null, unique]
+  department_id bigint [not null, ref: > departments.department_id]
+}
+
+Table doctors {
+  doctor_id bigint [pk, increment]
+  doctor_name varchar(120) [not null, unique]
+}
+
+Table insurance_providers {
+  provider_id bigint [pk, increment]
+  provider_name varchar(120) [not null, unique]
+}
+
+Table patients {
+  patient_id varchar(20) [pk, note: 'Original source ID, such as P001']
+  patient_name varchar(120) [not null]
+  age smallint [not null, note: 'CHECK age between 0 and 120']
+  gender varchar(10) [not null, note: "CHECK gender in ('Male', 'Female')"]
+  city_id bigint [not null, ref: > cities.city_id]
+}
+
+Table admissions {
+  admission_id bigint [pk, increment]
+  patient_id varchar(20) [not null, ref: > patients.patient_id]
+  doctor_id bigint [not null, ref: > doctors.doctor_id]
+  disease_id bigint [not null, ref: > diseases.disease_id]
+  admission_date date [not null]
+  discharge_date date [not null, note: 'CHECK discharge_date >= admission_date']
+  stay_days int [not null, note: 'CHECK stay_days >= 0']
+}
+
+Table billing {
+  bill_id bigint [pk, increment]
+  admission_id bigint [not null, unique, ref: - admissions.admission_id]
+  provider_id bigint [ref: > insurance_providers.provider_id, note: 'NULL means uninsured']
+  bill_amount numeric(12,2) [not null, note: 'CHECK bill_amount >= 0']
+  payment_status varchar(10) [not null, note: "CHECK status in ('Paid', 'Pending')"]
+}

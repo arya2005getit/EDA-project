@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Doctors — Admin{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Doctors</h1>
+    <p>Doctor-wise performance</p>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <table>
+            <thead>
+                <tr>
+                    <th>Doctor</th>
+                    <th>Total Admissions</th>
+                    <th>Total Revenue</th>
+                    <th>Avg Stay (days)</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for d in doctors %}
+                <tr>
+                    <td><strong>{{ d.doctor_name }}</strong></td>
+                    <td>{{ d.total_admissions }}</td>
+                    <td>₹{{ "{:,.0f}".format(d.total_revenue) }}</td>
+                    <td>{{ d.avg_stay_days }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

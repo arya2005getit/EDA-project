@@ -1,0 +1,38 @@
+Logistic Regression Report
+===================================
+
+Target: payment_status (Paid=1, Pending=0)
+Features: age, stay_days, bill_amount, gender, insurance, department
+
+Accuracy  = 0.3833
+AUC-ROC   = 0.3415
+
+Confusion Matrix:
+  TN=12  FP=17
+  FN=20  TP=11
+
+Classification Report:
+              precision    recall  f1-score   support
+
+     Pending       0.38      0.41      0.39        29
+        Paid       0.39      0.35      0.37        31
+
+    accuracy                           0.38        60
+   macro avg       0.38      0.38      0.38        60
+weighted avg       0.38      0.38      0.38        60
+
+
+Feature Coefficients (log-odds):
+                    Feature  Coefficient
+department_General Medicine    -0.554617
+         department_Urology    -0.369959
+ department_General Surgery    -0.369333
+                gender_Male     0.227454
+                  stay_days     0.194438
+     department_Pulmonology    -0.165644
+       department_Neurology    -0.131358
+              insurance_Yes    -0.112387
+                        age    -0.098017
+   department_Endocrinology    -0.096816
+     department_Orthopedics    -0.072859
+                bill_amount    -0.044604

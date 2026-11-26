@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My patient portal | Hospital HMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="patient-shell">
+    <header class="patient-topbar">
+        <a class="patient-brand" href="{{ url_for('patient_dashboard') }}"><span class="brand-mark">✚</span> Hospital <b>HMS</b></a>
+        <nav class="patient-nav" aria-label="Patient portal">
+            <a class="selected" href="#overview">Overview</a>
+            <a href="#admissions">Admissions</a>
+            <a href="#profile">Patient profile</a>
+            <a href="#billing">Billing</a>
+        </nav>
+        <div class="patient-account"><span class="account-avatar">{{ patient.name[:1] }}</span><span class="account-name">{{ patient.name }}</span><a class="patient-signout" href="{{ url_for('logout') }}">Sign out</a></div>
+    </header>
+
+    <main class="patient-main" id="overview">
+        <div class="patient-welcome">
+            <div><p class="eyebrow">PATIENT PORTAL · DEMO PROFILE {{ patient.id }}</p><h1>Welcome, {{ patient.name }}</h1><p class="welcome-copy">A summary of your patient profile, hospital visits and billing.</p></div>
+            <a href="#admissions" class="patient-primary-btn">View admission history</a>
+        </div>
+
+        <div class="demo-note"><span>ⓘ</span> Preview data is based on patient {{ patient.id }} in the project CSV. This portal is not connected to the database.</div>
+
+        <section class="patient-summary" aria-label="Health summary">
+            <article class="summary-card next-visit"><div class="summary-icon">▦</div><div><p class="summary-label">LATEST ADMISSION</p><h2>{{ latest_admission.admission_date }}</h2><p>{{ latest_admission.disease }} · {{ latest_admission.department }}</p></div><a href="#admissions" class="summary-link">Details ↗</a></article>
+            <article class="summary-card"><div class="summary-icon mint">＋</div><div><p class="summary-label">ADMISSION HISTORY</p><h2>{{ admissions|length }} <span>visit</span></h2><p>Recorded hospital admissions</p></div></article>
+            <article class="summary-card"><div class="summary-icon peach">✓</div><div><p class="summary-label">LATEST BILL</p><h2>{{ latest_bill.amount }}</h2><p>{{ latest_bill.status }} · {{ latest_bill.insurance_provider }}</p></div></article>
+        </section>
+
+        <div class="patient-content-grid">
+            <section class="patient-panel" id="admissions">
+                <div class="panel-heading"><div><p class="eyebrow">VISIT HISTORY</p><h2>Hospital admissions</h2></div><span class="portal-count">{{ admissions|length }} recorded</span></div>
+                <div class="appointment-list">
+                    {% for item in admissions %}
+                    <article class="appointment-row"><div class="date-tile"><span>{{ item.admission_date.split(' ')[0][:3] }}</span><b>{{ item.admission_date.split(' ')[1].replace(',', '') }}</b></div><div class="appointment-info"><h3>{{ item.disease }}</h3><p>{{ item.department }} <span>·</span> {{ item.doctor }}</p><p>{{ item.admission_date }} – {{ item.discharge_date }} · {{ item.stay_days }} days</p></div></article>
+                    {% endfor %}
+                </div>
+                <div class="care-tip"><span>ⓘ</span><div><b>Admission information</b><p>Visit details reflect the admission and discharge records stored for this patient.</p></div></div>
+            </section>
+
+            <section class="patient-panel records-panel" id="profile">
+                <div class="panel-heading"><div><p class="eyebrow">PATIENT DETAILS</p><h2>Your profile</h2></div><span class="portal-count">{{ patient.id }}</span></div>
+                <div class="profile-details">
+                    <div><span>FULL NAME</span><b>{{ patient.name }}</b></div><div><span>AGE</span><b>{{ patient.age }} years</b></div>
+                    <div><span>GENDER</span><b>{{ patient.gender }}</b></div><div><span>CITY</span><b>{{ patient.city }}</b></div>
+                </div>
+                <div class="privacy-note"><span>ⓘ</span> Profile fields match the patient record in the project schema.</div>
+            </section>
+        </div>
+
+        <section class="patient-panel billing-panel" id="billing">
+            <div class="panel-heading"><div><p class="eyebrow">TRANSPARENT CARE</p><h2>Recent billing</h2></div><a href="#billing">View billing history <span>→</span></a></div>
+            <div class="billing-table-wrap"><table class="patient-table"><thead><tr><th>ADMISSION DATE</th><th>ADMISSION</th><th>BILL AMOUNT</th><th>INSURANCE PROVIDER</th><th>PAYMENT STATUS</th></tr></thead><tbody>
+                {% for item in bills %}<tr><td>{{ item.date }}</td><td>{{ item.description }}</td><td class="amount-cell">{{ item.amount }}</td><td>{{ item.insurance_provider }}</td><td><span class="paid-chip">{{ item.status }}</span></td></tr>{% endfor %}
+            </tbody></table></div>
+        </section>
+        <footer class="patient-footer"><span>Hospital Management System · Patient view</span><span>Sample data is shown for preview only.</span></footer>
+    </main>
+</body>
+</html>
